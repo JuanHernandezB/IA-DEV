@@ -1,0 +1,45 @@
+import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler, LabelEncoder
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+from sklearn.impute import SimpleImputer
+
+df = pd.read_csv("EDA analitic/heart_disease_uci.csv")
+
+# Excluimos identificadores y texto libre como 'Name', 'Ticket', 'Cabin'.
+# El resto ya hemos analizado que pueden ser útiles
+features = ['age', 'sex', 'cp', 'trestbps', 'chol', 'fbs', 'restecg', 'thalch', 'exang' , 'oldpeak' , 'slope', 'ca' , 'thal', ]
+target = 'num'
+
+X = df[features].copy() # Hacemos una copy porque le vamos a hacer modificaciones más tarde (rellenar nulos, etc)
+y = df[target]
+
+# Dividimos los datos entre train y test
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y
+)
+
+# INICIO PREPROCESAMIENTO
+
+# Comprobación para ver que se hace bien
+print("Nulos antes de imputar NaN")
+print(X_train.isna().sum())
+print(X_test.isna().sum())
+
+# --- Imputar NaN ---
+# Embarked con el valor más frecuente
+imputer = SimpleImputer(strategy='most_frequent')
+
+for col in ['ca', 'slope', 'thal']:
+    X_train[[col]] = imputer.fit_transform(X_train[[col]])
+    X_test [[col]] = imputer.transform(X_test[[col]])
+
+
+
+# Comprobación para ver que se hace bien
+print("Nulos después de imputar NaN")
+print(X_train.isna().sum())
+print(X_test.isna().sum())

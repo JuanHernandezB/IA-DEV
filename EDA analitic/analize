@@ -1,0 +1,38 @@
+import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("EDA analitic/heart_disease_uci.csv")
+
+print("sizes: ", df.shape)
+print(df.info())
+print(df.isna().sum())
+print(df.head(10))
+
+# Analizamos qué variables tienen más relación con la variable target patologia(num)
+
+# Vemos la relación con la clase #IMPORTANTE aqui agrupamos por edades para la grafica
+df["age_group"] = pd.cut(df["age"],
+                         bins=[20, 40, 50, 60, 70, 90],
+                         labels=["20–40", "40–50", "50–60", "60–70", "70–90"])
+
+sns.barplot(x='age_group', y='num', data=df)
+#plt.show()
+
+
+# Vemos la relación con el Sexo
+print(df.groupby('sex')['num'].mean() * 100)
+sns.barplot(x='sex', y='num', data=df)
+#plt.show()
+
+# Matriz de correlación
+corr = df.corr(numeric_only=True)
+
+plt.figure(figsize=(8,6))
+sns.heatmap(corr, annot=True, cmap='coolwarm', fmt=".2f", linewidths=0.5)
+plt.title("Correlation Heatmap")
+#plt.show()
+
+sns.boxplot(x=df['age'])
+plt.show()
+

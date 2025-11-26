@@ -1,0 +1,112 @@
+
+def showmenu():
+    print("""
+========== CALCULADORA AVANZADA ==========
+1. Sumar (varios números)
+2. Restar
+3. Multiplicar (varios números)
+4. Dividir
+5. Es primo
+6. Ver historial
+7. Salir
+==========================================
+""")
+
+def selectoption():
+  option = input("Elige una opcion: ")
+
+  if not option.isdigit():
+    return None
+
+  option = int(option)
+
+  if option < 1 or option > 7:
+    return None
+
+  return option
+
+def getnumbers():
+  numbers = input("introduce los numeros separados por espacios: ")
+  return list(map(int, numbers.split()))
+
+historial = {}
+def logger(func):
+  def wrapper(*args, **kwargs):
+        
+        veces = historial.get(func.__name__, 0)
+        historial[func.__name__] = veces+1
+
+        print("Nombre de la funcion: ", func.__name__)
+        print("Argumentos recibidos: ",*args)
+        resultado = func(*args, **kwargs)
+        return resultado
+  return wrapper
+
+@logger
+def addition(numbers):
+  return sum(numbers)
+
+@logger
+def substraction(numbers):
+  a = 0
+  for i in numbers:
+    a = a - i 
+  return a
+
+@logger
+def multiply(numbers):
+  a = 1
+  for i in numbers:
+    a = a * i 
+  return a
+
+@logger
+def divide(numbers): 
+  try:
+    result = numbers[0]/numbers[1]
+    return result
+  except ZeroDivisionError:
+    print("No puedes dividir por cero ")
+
+import time
+def programtimer(func):
+  def wrapper(*args, **kwargs):
+    start = time.time()
+    print(f"Ejecucion comenzada: {start:.6f}")
+    result = func(*args, **kwargs)
+    finish = time.time()
+    print(f"Tiempo de cómputo: {(finish - start):.6f} ")
+    return result
+  return wrapper
+
+@programtimer 
+def executeoption(option):
+  numbers = getnumbers()
+  match option:
+    case 1:
+      print("el resultado es: ",addition(numbers))
+    case 2:
+      print("el resultado es: ",substraction(numbers))
+    case 3:
+      print("el resultado es: ",multiply(numbers))
+    case 4:
+      if len(numbers) != 2:
+        print("Necesitas dos numeros para la division ")
+      else:
+        print("el resultado es: ",divide(numbers))
+
+
+while True:
+  showmenu()
+  option = selectoption()
+
+  print("historial: ",historial)
+  
+
+  if option is None:
+    print("Opcion invalida, intenta de nuevo")
+  if option == 7:
+    print("Hasta pronto!")
+    break
+  if option is not None:
+    executeoption(option)

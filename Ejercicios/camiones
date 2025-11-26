@@ -1,0 +1,63 @@
+
+
+class Truck():
+    def __init__(self, plate,milleage,weight=18, consume=20, max_capacity=200, fuel_level=100):
+        self.plate = plate
+        self.weight = weight
+        self.milleage = milleage
+        self.consume = consume
+        self.max_capacity = max_capacity
+        self.fuel_level = fuel_level
+
+    def refuel(self,quantity, priceperliter):
+        missing = 100 - self.fuel_level
+        if missing > 0:
+            if quantity < missing:
+                self.fuel_level += quantity
+                print(f"se han hechado: {quantity} litros -> {missing*priceperliter}€")
+                self.tankstatus()
+            else:
+                self.fuel_level += missing
+                print(f"se han hechado: {missing} litros -> {missing*priceperliter}€")
+                self.tankstatus()
+        elif self.fuel_level == 100:
+            self.tankstatus()
+
+    def tankstatus(self):
+        print (f'nivel: {self.fuel_level}%')
+
+    def kilometersleft(self):
+        kilometersleft = self.fuel_level/self.consume * 100
+        w = self.weight
+        if w >= 4.5 and w < 18.0:
+            kilometersleft -= 50
+        elif w >= 18.0 and w < 25.0:
+            kilometersleft -= 75
+        elif w >= 25.0 and w < 40.0:
+            kilometersleft -= 100
+
+        print(f'quedan {kilometersleft} kms')
+        return kilometersleft
+    
+    def generatetravel(self,desired_kms):
+        kmsleft = self.kilometersleft()
+
+        if desired_kms > kmsleft:
+            print("No tienes combustible suficiente. disponible para: ",kmsleft)
+        else:
+            consuption = desired_kms/100 * 20
+            self.fuel_level =- consuption
+            self.milleage += desired_kms
+            print(f"Has consumido: {desired_kms} kms de autonomia kms restantes: {kmsleft - desired_kms}")
+            if kmsleft - desired_kms < 100:
+                print(f"DEPOSITO EN RESERVA")
+
+    def __str__(self):
+        return f"Truck: {self.__class__.__name__} Plate: {self.plate} KMS: {self.milleage}"
+
+
+truck = Truck("0111ddd", 12112)
+truck.refuel(20, 1.3)
+truck.kilometersleft()
+truck.generatetravel(426)
+print(truck)
